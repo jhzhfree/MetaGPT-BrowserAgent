@@ -1,0 +1,47 @@
+# MetaGPT-BrowserAgent .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 环境变量（含 API Key，绝对不能提交）
+.env
+.env.local
+configs/config.yaml
+
+# 测试截图和日志
+test_screenshots/
+test_results/
+logs/
+*.log
+
+# 浏览器临时文件
+.browser_data/
+browser_screenshots/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/

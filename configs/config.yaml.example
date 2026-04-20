@@ -1,0 +1,52 @@
+# MetaGPT-BrowserAgent YAML 配置示例
+# 支持通过 YAML 文件配置所有参数
+
+# LLM 配置
+llm:
+  provider: openai          # openai / anthropic / deepseek / qwen / ollama
+  model: gpt-4o
+  api_key: "${OPENAI_API_KEY}"  # 从环境变量读取
+  base_url: null             # 自定义 API base URL（可选）
+  temperature: 0             # 温度（0 = 确定性最高，推荐用于 Agent）
+  max_tokens: 4096           # 最大输出 token 数
+  timeout: 60                # 请求超时（秒）
+
+# 浏览器配置
+browser:
+  headless: true             # 是否无头模式
+  max_sessions: 3            # 会话池大小
+  max_steps: 20              # 每个任务最大步骤数
+  use_vision: true           # 是否启用视觉感知（截图+LLM分析）
+  viewport:
+    width: 1280
+    height: 720
+  proxy: null                # 代理地址（如：http://127.0.0.1:7890）
+  browser_args:              # 额外 Chromium 启动参数
+    - "--no-sandbox"
+    - "--disable-dev-shm-usage"
+    - "--disable-blink-features=AutomationControlled"  # 反检测
+
+# 角色配置
+roles:
+  web_researcher:
+    max_sources: 5           # 最多访问的信息源数量
+    search_depth: 2          # 搜索深度（1=仅列表页，2=深入详情页）
+    search_engine: google    # 默认搜索引擎
+
+  web_tester:
+    screenshot_on_fail: true # 失败时自动截图
+    screenshots_dir: ./test_screenshots
+
+  web_scraper:
+    rate_limit_seconds: 1.0  # 请求间隔（礼貌爬取）
+    max_retries: 3           # 失败重试次数
+
+  web_operator:
+    confirm_before_submit: false  # 提交前是否确认（生产环境建议开启）
+
+# 日志配置
+logging:
+  level: INFO                # DEBUG / INFO / WARNING / ERROR
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+  save_to_file: false
+  log_file: ./logs/browser_agent.log

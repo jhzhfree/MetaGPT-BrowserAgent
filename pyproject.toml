@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "metagpt-browser-agent"
+version = "0.1.0"
+description = "MetaGPT + browser-use 深度整合：让 MetaGPT 天生具备自主浏览器控制能力"
+authors = [{ name = "MetaGPT-BrowserAgent Contributors" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.10"
+
+dependencies = [
+    "metagpt>=0.8.2",
+    "browser-use>=0.2.0",
+    "playwright>=1.40.0",
+    "pydantic>=2.0.0",
+    "loguru>=0.7.0",
+    "aiofiles>=23.0.0",
+    "tenacity>=8.2.0",
+    "rich>=13.0.0",
+    "python-dotenv>=1.0.0",
+    # LLM 支持（至少安装一种）
+    "groq>=1.0.0",             # Groq 免费 LLM（推荐）
+    "langchain-groq>=0.1.0",   # Groq LangChain adapter
+    # "langchain-openai>=0.1.0",  # OpenAI / DeepSeek（如需）
+    # "langchain-anthropic>=0.1.0", # Anthropic Claude（如需）
+    # "langchain-ollama>=0.1.0",   # Ollama 本地 LLM（如需）
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "black>=24.0.0",
+    "ruff>=0.3.0",
+    "mypy>=1.8.0",
+]
+# 完整开发依赖（含所有 LLM Provider）
+all = [
+    "langchain-openai>=0.1.0",
+    "langchain-anthropic>=0.1.0",
+    "langchain-ollama>=0.1.0",
+    "langchain-deepseek>=0.1.0",
+]
+
+[project.scripts]
+mgpt-browser = "metagpt_browser.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-repo/MetaGPT-BrowserAgent"
+Repository = "https://github.com/your-repo/MetaGPT-BrowserAgent"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+
+[tool.black]
+line-length = 120
+target-version = ["py310", "py311", "py312"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
