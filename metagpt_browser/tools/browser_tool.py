@@ -42,33 +42,60 @@ logger = logging.getLogger(__name__)
 
 
 class _SessionMixin:
-    """为工具类提供浏览器会话懒加载能力（实例级会话，测试可替换）"""
+    """
+    为工具类提供浏览器会话懒加载能力。
+
+    默认使用全局共享 session（所有工具操作同一页面），
+    也支持手动注入独立 session（测试用）。
+    """
+
+    # 全局共享 session（所有工具实例共用同一个浏览页面）
+    _global_session: Any = None
+    _global_session_lock: Optional[asyncio.Lock] = None
 
     def __init__(self):
-        self._session = None
-        self._session_lock = asyncio.Lock()
+        self._session = None  # 手动注入时使用
+        self._use_global = True  # 默认使用全局共享 session
 
     def set_session(self, session: Any) -> None:
-        """手动注入会话（测试用）"""
+        """手动注入会话（测试用 / 独立 session 模式）"""
         self._session = session
+        self._use_global = False
+
+    @classmethod
+    def _get_lock(cls) -> asyncio.Lock:
+        """懒初始化锁（避免在模块导入时创建 event loop）"""
+        if cls._global_session_lock is None:
+            cls._global_session_lock = asyncio.Lock()
+        return cls._global_session_lock
+
+    @classmethod
+    def reset_global_session(cls) -> None:
+        """重置全局共享 session（测试用）"""
+        cls._global_session = None
 
     async def _get_session(self) -> Any:
-        """获取（或创建）实例级浏览器会话"""
-        if self._session is not None:
+        """获取浏览器会话：优先使用全局共享 session"""
+        # 手动注入模式
+        if not self._use_global and self._session is not None:
             return self._session
 
-        async with self._session_lock:
-            if self._session is not None:
-                return self._session
+        # 全局共享模式
+        if _SessionMixin._global_session is not None:
+            return _SessionMixin._global_session
+
+        async with self._get_lock():
+            if _SessionMixin._global_session is not None:
+                return _SessionMixin._global_session
 
             from metagpt_browser.core.browser_context_manager import BrowserContextManager
 
             mgr = BrowserContextManager.get_instance()
             await mgr.start()
-            self._session = await mgr.acquire(task_id=f"{self.__class__.__name__}-tool")
-            logger.debug(f"{self.__class__.__name__} 浏览器会话已创建")
+            _SessionMixin._global_session = await mgr.acquire(task_id="global-browser-tool")
+            logger.info("全局浏览器会话已创建（所有工具共享）")
 
-        return self._session
+        return _SessionMixin._global_session
 
 
 # ─────────────────────────────────────────────
